@@ -46,7 +46,7 @@ def E(B,W,K,s):
  for X,g in ((B,1),(W,-1)):
   x=X
   while x:
-   l=x&-x;i=l.bit_length()-1;x^=l;k=(K>>i)&1;j=i if g>0 else 31-i;m+=g*(130 if k else 100);t+=g*(KI[j] if k else MI[j])
+   l=x&-x;i=l.bit_length()-1;x^=l;k=(K>>i)&1;j=i if g>0 else 31-i;m+=g*(130 if k else 100);t+=g*(KI[j] if k else MI[j]);t+=4*g*(not k and j<4)
  p=(B|W).bit_count();v=m+t+int(m*(24-p)/96)
  return v if s==0 else -v
 def S(B,W,K,s,d,a,b,p,n,l):
