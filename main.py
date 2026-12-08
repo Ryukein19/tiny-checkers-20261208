@@ -67,16 +67,23 @@ def S(B,W,K,s,d,a,b,p,n,l):
  if l<=0:return 0
  if d<=0:
   v=E(B,W,K,s)
+  if n>=30 and v<0:v//=2
   if v>=b:return v
   a=max(a,v);ms=[m for m in ms if m[1]]
   if not ms or d<=-32:return v
  tm=t[3] if t else None
- ms.sort(key=lambda m:(m==tm)*I+(1000*m[1].bit_count()+300*(K&m[1]).bit_count() if m[1] else 0)+100*(not(K>>m[0][0]&1) and m[0][-1]//4==7-7*s)+500*((m[0][0],m[0][-1]) in KL[p]),reverse=True)
+ def ok(m):
+  pa,cp=m;f=pa[0];g=pa[-1];v=0
+  if m==tm:v+=I
+  if cp:v+=1000*cp.bit_count()+300*(K&cp).bit_count()
+  v+=100*(not (K>>f)&1 and g//4==7-7*s)
+  if (f,g) in KL[p]:v+=500
+  return v
+ ms.sort(key=ok,reverse=True)
  ao=a;bs=-I;bm=ms[0]
- for j,m in enumerate(ms):
+ for m in ms:
   B2,W2,K2=ap(B,W,K,s,m);nn=0 if m[1] else n+1
-  c=-S(B2,W2,K2,1-s,d-1,-a-1 if j else -b,-a,p+1,nn,l-1)
-  if j and c>a:c=-S(B2,W2,K2,1-s,d-1,-b,-a,p+1,nn,l-1)
+  c=-S(B2,W2,K2,1-s,d-1,-b,-a,p+1,nn,l-1)
   if c>bs:bs=c;bm=m
   if bs>=b:
    if not m[1]:
