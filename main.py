@@ -21,11 +21,11 @@ def wk(c,o,e,pa,cp,jl,s,k):
    if not k and t//4==7-7*s:jl.append((pa+(t,),cp2))
    else:wk(t,o,e2,pa+(t,),cp2,jl,s,k)
  if not f and len(pa)>1:jl.append((pa,cp))
-def G(B,W,K,s,c=0):
+def G(B,W,K,s):
  o=B if s==0 else W;e=W if s==0 else B;z=B|W;jl=[];x=o
  while x:
   l=x&-x;a=l.bit_length()-1;x^=l;wk(a,o^(1<<a),e,(a,),0,jl,s,(K>>a)&1)
- if jl or c:return jl
+ if jl:return jl
  q=[];x=o
  while x:
   l=x&-x;a=l.bit_length()-1;x^=l;k=(K>>a)&1
@@ -53,7 +53,7 @@ def S(B,W,K,s,d,a,b,p,n,l):
  global ND
  ND+=1
  if ND>NB:raise X
- if n>=40 or l<=0:return 0
+ if n>=40:return 0
  y=(B,W,K,s,n,l);t=T.get(y)
  if t:
   c,dd,f,mm=t
@@ -62,14 +62,14 @@ def S(B,W,K,s,d,a,b,p,n,l):
    if f==1:a=max(a,c)
    else:b=min(b,c)
    if a>=b:return c
+ ms=G(B,W,K,s)
+ if not ms:return -100000-l
+ if l<=0:return 0
  if d<=0:
-  ms=G(B,W,K,s,1);v=E(B,W,K,s)
+  v=E(B,W,K,s)
   if v>=b:return v
-  a=max(a,v)
+  a=max(a,v);ms=[m for m in ms if m[1]]
   if not ms or d<=-32:return v
- else:
-  ms=G(B,W,K,s)
-  if not ms:return -100000-l
  tm=t[3] if t else None
  def ok(m):
   pa,cp=m;f=pa[0];g=pa[-1];v=0
