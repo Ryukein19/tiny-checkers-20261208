@@ -81,9 +81,9 @@ def S(B,W,K,s,d,a,b,p,n,l):
   return v
  ms.sort(key=ok,reverse=True)
  ao=a;bs=-I;bm=ms[0]
- for m in ms:
+ for j,m in enumerate(ms):
   B2,W2,K2=ap(B,W,K,s,m);nn=0 if m[1] else n+1
-  c=-S(B2,W2,K2,1-s,d-1,-b,-a,p+1,nn,l-1)
+  c=-S(B2,W2,K2,1-s,d-1-(j>2 and not m[1] and d>=3),-b,-a,p+1,nn,l-1)
   if c>bs:bs=c;bm=m
   if bs>=b:
    if not m[1]:
@@ -95,7 +95,7 @@ def S(B,W,K,s,d,a,b,p,n,l):
 def R(B,W,K,s,n,l,ms):
  global ND,NB,TOT
  ND=0;pc=(B|W).bit_count();NB=80000-min(pc,20)*2400
- NB>>=(TOT>5000000)+(TOT>9000000)
+ NB>>=(TOT>5e6)+(TOT>9e6)
  if len(T)>200000:T.clear()
  best=ms[0];bs=-I;d=0
  while d<64:
