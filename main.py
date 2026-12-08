@@ -18,14 +18,14 @@ def wk(c,o,e,pa,cp,jl,s,k):
   a=N[c][d];t=N[a][d] if a>=0 else -1
   if t>=0 and (e>>a)&1 and not ((o|e)>>t)&1:
    f=1;v=1<<a;e2=e^v;cp2=cp|v
-   if not k and (t>=28 if s==0 else t<4):jl.append((pa+(t,),cp2))
+   if not k and t//4==7-7*s:jl.append((pa+(t,),cp2))
    else:wk(t,o,e2,pa+(t,),cp2,jl,s,k)
  if not f and len(pa)>1:jl.append((pa,cp))
-def G(B,W,K,s):
+def G(B,W,K,s,c=0):
  o=B if s==0 else W;e=W if s==0 else B;z=B|W;jl=[];x=o
  while x:
   l=x&-x;a=l.bit_length()-1;x^=l;wk(a,o^(1<<a),e,(a,),0,jl,s,(K>>a)&1)
- if jl:return jl
+ if jl or c:return jl
  q=[];x=o
  while x:
   l=x&-x;a=l.bit_length()-1;x^=l;k=(K>>a)&1
@@ -39,7 +39,7 @@ def ap(B,W,K,s,m):
  else:W^=v;B&=~c
  K&=~c
  if kb:K^=v
- elif e>=28 if s==0 else e<4:K|=1<<e
+ elif e//4==7-7*s:K|=1<<e
  return B,W,K
 def E(B,W,K,s):
  m=0;t=0
@@ -53,7 +53,7 @@ def S(B,W,K,s,d,a,b,p,n,l):
  global ND
  ND+=1
  if ND>NB:raise X
- if n>=40:return 0
+ if n>=40 or l<=0:return 0
  y=(B,W,K,s,n,l);t=T.get(y)
  if t:
   c,dd,f,mm=t
@@ -62,20 +62,20 @@ def S(B,W,K,s,d,a,b,p,n,l):
    if f==1:a=max(a,c)
    else:b=min(b,c)
    if a>=b:return c
- ms=G(B,W,K,s)
- if not ms:return -100000-l
- if l<=0:return 0
  if d<=0:
-  v=E(B,W,K,s)
+  ms=G(B,W,K,s,1);v=E(B,W,K,s)
   if v>=b:return v
-  a=max(a,v);ms=[m for m in ms if m[1]]
+  a=max(a,v)
   if not ms or d<=-32:return v
+ else:
+  ms=G(B,W,K,s)
+  if not ms:return -100000-l
  tm=t[3] if t else None
  def ok(m):
   pa,cp=m;f=pa[0];g=pa[-1];v=0
   if m==tm:v+=I
   if cp:v+=1000*cp.bit_count()+300*(K&cp).bit_count()
-  v+=100*(not (K>>f)&1 and (g>=28 if s==0 else g<4))
+  v+=100*(not (K>>f)&1 and g//4==7-7*s)
   if (f,g) in KL[p]:v+=500
   return v
  ms.sort(key=ok,reverse=True)
@@ -115,7 +115,7 @@ U=os.environ.get('MAKEFUN_ENV_URL','')
 def post(q,b):
  for _ in range(6):
   try:r=u.urlopen(u.Request(U+q,json.dumps(b).encode(),{'Content-Type':'application/json'}),timeout=30)
-  except Exception as e:r=e
+  except Exception:r=0
   try:return json.loads(r.read())
   except Exception:continue
  return None
@@ -125,7 +125,7 @@ def main():
   if not g:continue
   if g.get('status')=='done':break
   if g.get('status')!='your_move':continue
-  po=g['position'];ps,sd,nc=po.split();lg=g.get('legal_moves') or []
+  ps,sd,nc=g['position'].split();lg=g.get('legal_moves') or []
   if not lg:continue
   B=W=K=0
   for i,ch in enumerate(ps):
@@ -134,7 +134,7 @@ def main():
     if q>1:W|=v
     else:B|=v
     if q%2:K|=v
-  s=0 if sd=='b' else 1;n=int(nc);l=400-g['plies']
+  s=sd!='b';n=int(nc);l=400-g['plies']
   ms=G(B,W,K,s);mv=None
   if ms:
    be=ms[0] if len(ms)==1 else R(B,W,K,s,n,l,ms)
