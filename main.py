@@ -93,7 +93,7 @@ def S(B,W,K,s,d,a,b,p,n,l):
  T[y]=(bs,d,0 if bs>ao else 2,bm);return bs
 def R(B,W,K,s,n,l,ms):
  global ND,NB,TOT
- ND=0;pc=(B|W).bit_count();NB=40000-min(pc,20)*1200
+ ND=0;pc=(B|W).bit_count();NB=80000-min(pc,20)*2400
  NB>>=(TOT>5000000)+(TOT>9000000)
  if len(T)>200000:T.clear()
  best=ms[0];bs=-I;d=0
