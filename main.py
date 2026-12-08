@@ -46,7 +46,7 @@ def E(B,W,K,s):
  for X,g in ((B,1),(W,-1)):
   x=X
   while x:
-   l=x&-x;i=l.bit_length()-1;x^=l;k=(K>>i)&1;j=i if g>0 else 31-i;m+=g*(130 if k else 100);t+=g*(KI[j] if k else MI[j]);t+=4*g*(not k and j<4)
+   l=x&-x;i=l.bit_length()-1;x^=l;k=(K>>i)&1;j=i if g>0 else 31-i;m+=g*(130 if k else 100);t+=g*(KI[j] if k else MI[j])
  p=(B|W).bit_count();v=m+t+int(m*(24-p)/96)
  return v if s==0 else -v
 def S(B,W,K,s,d,a,b,p,n,l):
@@ -71,18 +71,12 @@ def S(B,W,K,s,d,a,b,p,n,l):
   a=max(a,v);ms=[m for m in ms if m[1]]
   if not ms or d<=-32:return v
  tm=t[3] if t else None
- def ok(m):
-  pa,cp=m;f=pa[0];g=pa[-1];v=0
-  if m==tm:v+=I
-  if cp:v+=1000*cp.bit_count()+300*(K&cp).bit_count()
-  v+=100*(not (K>>f)&1 and g//4==7-7*s)
-  if (f,g) in KL[p]:v+=500
-  return v
- ms.sort(key=ok,reverse=True)
+ ms.sort(key=lambda m:(m==tm)*I+(1000*m[1].bit_count()+300*(K&m[1]).bit_count() if m[1] else 0)+100*(not(K>>m[0][0]&1) and m[0][-1]//4==7-7*s)+500*((m[0][0],m[0][-1]) in KL[p]),reverse=True)
  ao=a;bs=-I;bm=ms[0]
- for m in ms:
+ for j,m in enumerate(ms):
   B2,W2,K2=ap(B,W,K,s,m);nn=0 if m[1] else n+1
-  c=-S(B2,W2,K2,1-s,d-1,-b,-a,p+1,nn,l-1)
+  c=-S(B2,W2,K2,1-s,d-1,-a-1 if j else -b,-a,p+1,nn,l-1)
+  if j and c>a:c=-S(B2,W2,K2,1-s,d-1,-b,-a,p+1,nn,l-1)
   if c>bs:bs=c;bm=m
   if bs>=b:
    if not m[1]:
